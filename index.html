@@ -67,6 +67,14 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       backdrop-filter: blur(8px);
     }
+
+    .tut-next-pulse {
+      animation: tutNextPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes tutNextPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.5); }
+      50% { box-shadow: 0 0 0 6px rgba(34, 211, 238, 0); }
+    }
   </style>
 </head>
 <body class="relative w-full h-full">
@@ -200,8 +208,8 @@
   </div>
 
   <!-- Progressive Introduction / Training Dialogue (Groove Master explains) -->
-  <div id="tutorialPanel" class="fixed inset-x-0 bottom-0 z-20 hidden pointer-events-none flex justify-center p-3 sm:p-5">
-    <div class="glass-panel rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 max-w-xl w-full flex flex-col gap-2">
+  <div id="tutorialPanel" class="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 hidden pointer-events-none w-[min(21rem,calc(100vw-2.5rem))]">
+    <div class="glass-panel rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 w-full flex flex-col gap-2">
       <div class="flex items-center justify-between gap-3">
         <span id="tutStepBadge" class="text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-fuchsia-300">GETTING READY</span>
         <span class="text-[9px] sm:text-[10px] font-bold tracking-widest uppercase text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 rounded-full px-2 py-0.5">PRACTICE — NO DAMAGE</span>
@@ -214,7 +222,7 @@
       <div class="flex items-center justify-between gap-3 mt-0.5">
         <div id="tutDots" class="flex items-center gap-1.5"></div>
         <div class="flex items-center gap-2">
-          <button id="tutNextBtn" class="pointer-events-auto rounded-full px-3 py-1 text-[10px] font-bold tracking-widest text-cyan-300 bg-cyan-500/10 border border-cyan-400/30 hover:bg-cyan-500/20 transition cursor-pointer">NEXT ›</button>
+          <button id="tutNextBtn" class="tut-next-pulse pointer-events-auto rounded-full px-3 py-1 text-[10px] font-bold tracking-widest text-cyan-300 bg-cyan-500/10 border border-cyan-400/30 hover:bg-cyan-500/20 transition cursor-pointer">NEXT ›</button>
           <button id="tutSkipBtn" class="pointer-events-auto rounded-full px-3 py-1 text-[10px] font-bold tracking-widest text-slate-300 bg-white/5 border border-white/15 hover:bg-white/10 transition cursor-pointer">SKIP INTRO</button>
         </div>
       </div>
@@ -474,7 +482,6 @@
           kind: 'intro',
           move: null,
           title: 'WELCOME TO THE FLOOR',
-          duration: 6,
           line: "Yo, I'm the GROOVE MASTER — the king of this dance floor. You want to survive my set? Then pay attention: I'll teach you every move, from the easiest to the deadliest.",
           hint: "Your cursor (or finger) is your ship. The tiny white dot is your ONLY hitbox — the rest of the ship can overlap bullets without harm."
         },
@@ -482,7 +489,6 @@
           kind: 'intro',
           move: null,
           title: 'GRAZE & SURVIVE',
-          duration: 6,
           line: "That faint ring around you is your graze zone. Skim my bullets without getting hit and I'll pay you in points. You have 3 lives — lose them all and the dance is over.",
           hint: "Your light shots fire automatically, so focus on dancing, not on shooting. Practice bullets can't hurt you here — learn the patterns freely."
         },
@@ -490,7 +496,6 @@
           kind: 'move',
           move: 'SWEEP',
           title: 'LESSON 1 — ARM SWEEP',
-          duration: 6,
           line: "Lesson one: the ARM SWEEP. I sweep a wall of bullets across the floor. Every wall has a gap — find it and glide through.",
           hint: "The wall rolls in from one side with a safe gap. Watch the gap's height, drift sideways and slip through — don't panic-move."
         },
@@ -498,7 +503,6 @@
           kind: 'move',
           move: 'HEADROLL',
           title: 'LESSON 2 — HEAD ROLL',
-          duration: 6,
           line: "Lesson two: HEAD ROLL. I spin a ring of bullets and send it down the floor. It keeps spinning as it sinks — so keep moving.",
           hint: "Thread between the ring's bullets as it passes, or dance around its edge. Grazing them pays well."
         },
@@ -506,7 +510,6 @@
           kind: 'move',
           move: 'FINGERGUNS',
           title: 'LESSON 3 — FINGER GUNS',
-          duration: 6,
           line: "Lesson three: FINGER GUNS. I aim at you and fan three shots from my hands. I never miss — but you can always dodge.",
           hint: "The fan is narrow. Sidestep the center shot and graze the two wings for bonus points."
         },
@@ -514,7 +517,6 @@
           kind: 'move',
           move: 'DISCO',
           title: 'LESSON 4 — DISCO SPIN',
-          duration: 6,
           line: "Lesson four: DISCO SPIN. Two spiral streams, one from each hand, spinning smooth and steady.",
           hint: "Pick a lane between the spiral arms and flow with the rotation — don't fight it."
         },
@@ -522,7 +524,6 @@
           kind: 'move',
           move: 'MOONWALK',
           title: 'LESSON 5 — MOONWALK',
-          duration: 6,
           line: "Lesson five: MOONWALK. I glide across the floor and drop curtains of bullets. One column is always safe — but the gap moves.",
           hint: "Track the missing column and drift with it. Stay near the gap before the curtain falls."
         },
@@ -530,7 +531,6 @@
           kind: 'move',
           move: 'WINDMILL',
           title: 'LESSON 6 — WINDMILL',
-          duration: 6,
           line: "Lesson six: WINDMILL. My arms spin fast and throw crossing bursts in four directions. It looks wild, but the rhythm is regular.",
           hint: "Keep a little distance from me and sidestep each volley as it rotates past."
         },
@@ -538,7 +538,6 @@
           kind: 'move',
           move: 'BREAKDANCE',
           title: 'LESSON 7 — BREAKDANCE',
-          duration: 6,
           line: "Lesson seven: BREAKDANCE. A full nova — every direction at once — plus a spinning ring on the off-beats. Give yourself space and breathe.",
           hint: "The nova is dense but slow. Retreat, watch the gaps open, and don't let yourself get cornered."
         },
@@ -546,7 +545,6 @@
           kind: 'move',
           move: 'STOMP',
           title: 'FINAL LESSON — BEAT STOMP',
-          duration: 7,
           line: "Final lesson: BEAT STOMP. My masterpiece — shockwaves, bullet rain and a fan from my feet, all on the beat. Everything you've learned, at once.",
           hint: "Watch the rain columns, ride the shockwave's rhythm and weave through the fan. This is the one that matters."
         },
@@ -554,7 +552,6 @@
           kind: 'final',
           move: null,
           title: 'THE REAL DANCE',
-          duration: 4,
           line: "You've learned all eight moves. Now the real dance begins — full health, no mercy. Show me your groove!",
           hint: "Survive the whole set, graze for points, and empty my HP bar to win. Good luck, dancer."
         }
@@ -571,9 +568,9 @@
       let lastEighthIndex = -1;
       let playerFireTimer = 0;
 
-      // Progressive introduction (tutorial) state
+      // Progressive introduction (tutorial) state. Steps advance ONLY when
+      // the player clicks NEXT (or SKIP INTRO) — never on a timer.
       let tutorialStepIndex = -1;
-      let tutorialTimer = 0;
       let tutorialStep = null;
 
       // Equalizer bars behind boss
@@ -765,7 +762,6 @@
         tutorialStepIndex = index;
         const step = TUTORIAL_STEPS[index];
         tutorialStep = step;
-        tutorialTimer = step.duration;
 
         // Start each lesson with a clean floor — no leftovers from the last move
         bullets = [];
@@ -1076,12 +1072,6 @@
           // Idle dancing on start screen
           boss.x = boss.homeX + Math.sin(elapsedTime * 1.4) * 30;
           boss.y = boss.homeY + Math.sin(elapsedTime * 2.8) * 6;
-        }
-
-        // Advance the progressive introduction
-        if (state === GAME_STATE.TUTORIAL) {
-          tutorialTimer -= dt;
-          if (tutorialTimer <= 0) nextTutorialStep();
         }
 
         // Update player bullets
