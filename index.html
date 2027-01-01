@@ -82,14 +82,14 @@
         <span class="font-extrabold text-fuchsia-300 drop-shadow">GROOVE MASTER</span>
         <span id="moveBadge" class="mono font-bold text-cyan-300">WARM UP</span>
       </div>
-      <div class="w-full h-2.5 rounded-full bg-slate-900/90 border border-white/15 overflow-hidden shadow-lg">
+      <div id="bossHpWrap" class="w-full h-2.5 rounded-full bg-slate-900/90 border border-white/15 overflow-hidden shadow-lg">
         <div id="bossHpFill" class="h-full w-full rounded-full transition-all duration-75"
              style="background: linear-gradient(90deg, #06b6d4, #a855f7, #ec4899);"></div>
       </div>
     </div>
 
     <!-- Stats Row -->
-    <div class="flex items-center justify-between w-full max-w-5xl mx-auto mt-1">
+    <div id="statsRow" class="flex items-center justify-between w-full max-w-5xl mx-auto mt-1">
       <!-- Lives -->
       <div class="hud-pill rounded-full px-3.5 py-1.5 flex items-center gap-2">
         <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">HP</span>
@@ -148,6 +148,9 @@
         <p class="mt-2.5 text-sm sm:text-base text-slate-300 leading-relaxed">
           Your <span class="text-cyan-300 font-semibold">mouse cursor</span> is your ship. Dodge the rhythm, graze bullets for bonus points, and survive his dance moves!
         </p>
+        <p class="mt-2 text-xs sm:text-sm text-fuchsia-300/90 leading-relaxed">
+          The Groove Master will teach you his moves first — from the easy Arm Sweep to the deadly Beat Stomp.
+        </p>
       </div>
 
       <div class="grid grid-cols-3 gap-2 w-full text-xs text-slate-300">
@@ -166,7 +169,7 @@
       </div>
 
       <button id="startBtn" class="glow-btn w-full rounded-2xl py-3.5 text-lg font-extrabold tracking-wide text-white cursor-pointer">
-        CLICK TO START
+        START TRAINING
       </button>
     </div>
   </div>
@@ -193,6 +196,28 @@
       <button id="restartBtn" class="glow-btn w-full rounded-2xl py-3.5 text-lg font-extrabold tracking-wide text-white cursor-pointer">
         DANCE AGAIN
       </button>
+    </div>
+  </div>
+
+  <!-- Progressive Introduction / Training Dialogue (Groove Master explains) -->
+  <div id="tutorialPanel" class="fixed inset-x-0 bottom-0 z-20 hidden pointer-events-none flex justify-center p-3 sm:p-5">
+    <div class="glass-panel rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 max-w-xl w-full flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-3">
+        <span id="tutStepBadge" class="text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-fuchsia-300">GETTING READY</span>
+        <span class="text-[9px] sm:text-[10px] font-bold tracking-widest uppercase text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 rounded-full px-2 py-0.5">PRACTICE — NO DAMAGE</span>
+      </div>
+      <div>
+        <div id="tutTitle" class="text-base sm:text-lg font-extrabold text-white tracking-tight leading-snug">WELCOME TO THE FLOOR</div>
+        <p id="tutLine" class="text-xs sm:text-sm text-slate-200 leading-relaxed mt-1"></p>
+        <p id="tutHint" class="text-[11px] sm:text-xs text-cyan-300/90 leading-relaxed mt-1.5"></p>
+      </div>
+      <div class="flex items-center justify-between gap-3 mt-0.5">
+        <div id="tutDots" class="flex items-center gap-1.5"></div>
+        <div class="flex items-center gap-2">
+          <button id="tutNextBtn" class="pointer-events-auto rounded-full px-3 py-1 text-[10px] font-bold tracking-widest text-cyan-300 bg-cyan-500/10 border border-cyan-400/30 hover:bg-cyan-500/20 transition cursor-pointer">NEXT ›</button>
+          <button id="tutSkipBtn" class="pointer-events-auto rounded-full px-3 py-1 text-[10px] font-bold tracking-widest text-slate-300 bg-white/5 border border-white/15 hover:bg-white/10 transition cursor-pointer">SKIP INTRO</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -243,6 +268,16 @@
       const soundOffIcon = document.getElementById('soundOffIcon');
       const autoFireBtn = document.getElementById('autoFireBtn');
       const autoFireDot = document.getElementById('autoFireDot');
+      const bossHpWrap = document.getElementById('bossHpWrap');
+      const statsRow = document.getElementById('statsRow');
+      const tutorialPanel = document.getElementById('tutorialPanel');
+      const tutStepBadge = document.getElementById('tutStepBadge');
+      const tutTitle = document.getElementById('tutTitle');
+      const tutLine = document.getElementById('tutLine');
+      const tutHint = document.getElementById('tutHint');
+      const tutDots = document.getElementById('tutDots');
+      const tutNextBtn = document.getElementById('tutNextBtn');
+      const tutSkipBtn = document.getElementById('tutSkipBtn');
 
       // ============================================================
       // 3. PROCEDURAL WEB AUDIO SYNTH (120 BPM GROOVE)
@@ -409,20 +444,120 @@
       // ============================================================
       const GAME_STATE = {
         START: 'START',
+        TUTORIAL: 'TUTORIAL',
         PLAYING: 'PLAYING',
         GAMEOVER: 'GAMEOVER',
         VICTORY: 'VICTORY'
       };
 
+      // Dance moves are ordered from easiest to hardest: the fight (and the
+      // training intro) builds up to BEAT STOMP as the finale.
       const DANCE_MOVES = [
         { id: 'SWEEP', label: 'ARM SWEEP', color: '#22d3ee', beats: 8 },
         { id: 'HEADROLL', label: 'HEAD ROLL', color: '#e879f9', beats: 8 },
-        { id: 'STOMP', label: 'BEAT STOMP', color: '#fbbf24', beats: 8 },
         { id: 'FINGERGUNS', label: 'FINGER GUNS', color: '#4ade80', beats: 8 },
         { id: 'DISCO', label: 'DISCO SPIN', color: '#f472b6', beats: 8 },
         { id: 'MOONWALK', label: 'MOONWALK', color: '#60a5fa', beats: 8 },
         { id: 'WINDMILL', label: 'WINDMILL', color: '#fb923c', beats: 8 },
-        { id: 'BREAKDANCE', label: 'BREAKDANCE', color: '#c084fc', beats: 8 }
+        { id: 'BREAKDANCE', label: 'BREAKDANCE', color: '#c084fc', beats: 8 },
+        { id: 'STOMP', label: 'BEAT STOMP', color: '#fbbf24', beats: 8 }
+      ];
+
+      // Idle "move" used while the Groove Master is talking (no bullets)
+      const IDLE_MOVE = { id: 'IDLE', label: 'TUNE UP', color: '#94a3b8', beats: 8 };
+
+      // Progressive introduction: the Groove Master explains the game, then
+      // teaches his moves one lesson at a time, easy -> hard, ending with
+      // BEAT STOMP. Each step is a safe practice run (no damage).
+      const TUTORIAL_STEPS = [
+        {
+          kind: 'intro',
+          move: null,
+          title: 'WELCOME TO THE FLOOR',
+          duration: 6,
+          line: "Yo, I'm the GROOVE MASTER — the king of this dance floor. You want to survive my set? Then pay attention: I'll teach you every move, from the easiest to the deadliest.",
+          hint: "Your cursor (or finger) is your ship. The tiny white dot is your ONLY hitbox — the rest of the ship can overlap bullets without harm."
+        },
+        {
+          kind: 'intro',
+          move: null,
+          title: 'GRAZE & SURVIVE',
+          duration: 6,
+          line: "That faint ring around you is your graze zone. Skim my bullets without getting hit and I'll pay you in points. You have 3 lives — lose them all and the dance is over.",
+          hint: "Your light shots fire automatically, so focus on dancing, not on shooting. Practice bullets can't hurt you here — learn the patterns freely."
+        },
+        {
+          kind: 'move',
+          move: 'SWEEP',
+          title: 'LESSON 1 — ARM SWEEP',
+          duration: 6,
+          line: "Lesson one: the ARM SWEEP. I sweep a wall of bullets across the floor. Every wall has a gap — find it and glide through.",
+          hint: "The wall rolls in from one side with a safe gap. Watch the gap's height, drift sideways and slip through — don't panic-move."
+        },
+        {
+          kind: 'move',
+          move: 'HEADROLL',
+          title: 'LESSON 2 — HEAD ROLL',
+          duration: 6,
+          line: "Lesson two: HEAD ROLL. I spin a ring of bullets and send it down the floor. It keeps spinning as it sinks — so keep moving.",
+          hint: "Thread between the ring's bullets as it passes, or dance around its edge. Grazing them pays well."
+        },
+        {
+          kind: 'move',
+          move: 'FINGERGUNS',
+          title: 'LESSON 3 — FINGER GUNS',
+          duration: 6,
+          line: "Lesson three: FINGER GUNS. I aim at you and fan three shots from my hands. I never miss — but you can always dodge.",
+          hint: "The fan is narrow. Sidestep the center shot and graze the two wings for bonus points."
+        },
+        {
+          kind: 'move',
+          move: 'DISCO',
+          title: 'LESSON 4 — DISCO SPIN',
+          duration: 6,
+          line: "Lesson four: DISCO SPIN. Two spiral streams, one from each hand, spinning smooth and steady.",
+          hint: "Pick a lane between the spiral arms and flow with the rotation — don't fight it."
+        },
+        {
+          kind: 'move',
+          move: 'MOONWALK',
+          title: 'LESSON 5 — MOONWALK',
+          duration: 6,
+          line: "Lesson five: MOONWALK. I glide across the floor and drop curtains of bullets. One column is always safe — but the gap moves.",
+          hint: "Track the missing column and drift with it. Stay near the gap before the curtain falls."
+        },
+        {
+          kind: 'move',
+          move: 'WINDMILL',
+          title: 'LESSON 6 — WINDMILL',
+          duration: 6,
+          line: "Lesson six: WINDMILL. My arms spin fast and throw crossing bursts in four directions. It looks wild, but the rhythm is regular.",
+          hint: "Keep a little distance from me and sidestep each volley as it rotates past."
+        },
+        {
+          kind: 'move',
+          move: 'BREAKDANCE',
+          title: 'LESSON 7 — BREAKDANCE',
+          duration: 6,
+          line: "Lesson seven: BREAKDANCE. A full nova — every direction at once — plus a spinning ring on the off-beats. Give yourself space and breathe.",
+          hint: "The nova is dense but slow. Retreat, watch the gaps open, and don't let yourself get cornered."
+        },
+        {
+          kind: 'move',
+          move: 'STOMP',
+          title: 'FINAL LESSON — BEAT STOMP',
+          duration: 7,
+          line: "Final lesson: BEAT STOMP. My masterpiece — shockwaves, bullet rain and a fan from my feet, all on the beat. Everything you've learned, at once.",
+          hint: "Watch the rain columns, ride the shockwave's rhythm and weave through the fan. This is the one that matters."
+        },
+        {
+          kind: 'final',
+          move: null,
+          title: 'THE REAL DANCE',
+          duration: 4,
+          line: "You've learned all eight moves. Now the real dance begins — full health, no mercy. Show me your groove!",
+          hint: "Survive the whole set, graze for points, and empty my HP bar to win. Good luck, dancer."
+        }
       ];
 
       let state = GAME_STATE.START;
@@ -435,6 +570,11 @@
       let elapsedTime = 0;
       let lastEighthIndex = -1;
       let playerFireTimer = 0;
+
+      // Progressive introduction (tutorial) state
+      let tutorialStepIndex = -1;
+      let tutorialTimer = 0;
+      let tutorialStep = null;
 
       // Equalizer bars behind boss
       const eqBars = Array.from({ length: 18 }, (_, i) => ({
@@ -587,8 +727,107 @@
         state = GAME_STATE.PLAYING;
         startOverlay.classList.add('hidden');
         endOverlay.classList.add('hidden');
+        tutorialPanel.classList.add('hidden');
+        bossHpWrap.classList.remove('hidden');
+        statsRow.classList.remove('hidden');
         hudEl.classList.remove('opacity-0');
         canvas.classList.add('playing');
+        addFloatingText(boss.x, boss.y - 45, boss.move.label + '!', boss.move.color);
+      }
+
+      // ============================================================
+      // 6b. PROGRESSIVE INTRODUCTION (TRAINING WITH THE GROOVE MASTER)
+      // ============================================================
+      // The Groove Master explains the game, then demonstrates every dance
+      // move in a safe practice run — easy moves first, building up to
+      // BEAT STOMP — before the real fight begins.
+      function startTutorial() {
+        audio.init();
+        resetGame();
+        player.invulnTimer = 0;
+        state = GAME_STATE.TUTORIAL;
+
+        startOverlay.classList.add('hidden');
+        endOverlay.classList.add('hidden');
+        tutorialPanel.classList.remove('hidden');
+        hudEl.classList.remove('opacity-0');
+        canvas.classList.add('playing');
+
+        // Practice run: hide the fight-only HUD elements
+        bossHpWrap.classList.add('hidden');
+        statsRow.classList.add('hidden');
+
+        buildTutorialDots();
+        setTutorialStep(0);
+      }
+
+      function setTutorialStep(index) {
+        tutorialStepIndex = index;
+        const step = TUTORIAL_STEPS[index];
+        tutorialStep = step;
+        tutorialTimer = step.duration;
+
+        // Start each lesson with a clean floor — no leftovers from the last move
+        bullets = [];
+        playerBullets = [];
+        orbitingRings = [];
+        shockwaves = [];
+
+        // The current lesson drives the boss's dance and bullet pattern
+        const move = step.move ? DANCE_MOVES.find(m => m.id === step.move) : IDLE_MOVE;
+        boss.move = move;
+        boss.moveBeat = 0;
+        boss.moveIndex = step.move ? DANCE_MOVES.indexOf(move) : 0;
+
+        // Dialogue
+        tutTitle.textContent = step.title;
+        tutLine.textContent = step.line;
+        tutHint.textContent = step.hint;
+        tutStepBadge.textContent = step.kind === 'move'
+          ? `LESSON ${index - 1} / ${DANCE_MOVES.length}`
+          : (step.kind === 'final' ? 'FINALE' : 'GETTING READY');
+
+        // Progress dots
+        const dotColor = step.kind === 'move' ? move.color : '#f8fafc';
+        Array.from(tutDots.children).forEach((dot, i) => {
+          const active = i === index;
+          dot.className = active
+            ? 'w-2.5 h-2.5 rounded-full transition-all'
+            : 'w-2 h-2 rounded-full bg-slate-600/70 transition-all';
+          dot.style.background = active ? dotColor : '';
+          dot.style.boxShadow = active ? `0 0 8px ${dotColor}` : '';
+        });
+
+        // HUD badge shows the lesson / move being taught
+        moveBadge.textContent = step.kind === 'move' ? move.label : step.title;
+        moveBadge.style.color = step.kind === 'move' ? move.color : '#f8fafc';
+
+        if (step.kind === 'move') {
+          addFloatingText(boss.x, boss.y - 45, move.label + '!', move.color);
+        }
+      }
+
+      function buildTutorialDots() {
+        tutDots.innerHTML = '';
+        TUTORIAL_STEPS.forEach(() => {
+          const dot = document.createElement('span');
+          dot.className = 'w-2 h-2 rounded-full bg-slate-600/70 transition-all';
+          tutDots.appendChild(dot);
+        });
+      }
+
+      function nextTutorialStep() {
+        const next = tutorialStepIndex + 1;
+        if (next >= TUTORIAL_STEPS.length) {
+          endTutorial();
+          return;
+        }
+        setTutorialStep(next);
+      }
+
+      function endTutorial() {
+        tutorialPanel.classList.add('hidden');
+        startGame();
       }
 
       function endGame(victory) {
@@ -647,15 +886,20 @@
           audio.playLead(now, leadNote);
         }
 
-        // Advance dance move on quarter-note beats
-        if (isBeat) {
+        // Advance the beat counter on quarter-note beats. In the real fight
+        // this rolls on to the next dance move; during the training intro the
+        // current lesson controls the move, so the counter just wraps around
+        // (patterns that alternate by beat still play their real rhythm).
+        if (isBeat && (state === GAME_STATE.PLAYING || state === GAME_STATE.TUTORIAL)) {
           boss.moveBeat++;
           if (boss.moveBeat >= boss.move.beats) {
             boss.moveBeat = 0;
-            boss.moveIndex = (boss.moveIndex + 1) % DANCE_MOVES.length;
-            boss.move = DANCE_MOVES[boss.moveIndex];
-            addFloatingText(boss.x, boss.y - 45, boss.move.label + '!', boss.move.color);
-            shockwaves.push({ x: boss.x, y: boss.y, r: 15, maxR: 160, color: boss.move.color, alpha: 0.7 });
+            if (state === GAME_STATE.PLAYING) {
+              boss.moveIndex = (boss.moveIndex + 1) % DANCE_MOVES.length;
+              boss.move = DANCE_MOVES[boss.moveIndex];
+              addFloatingText(boss.x, boss.y - 45, boss.move.label + '!', boss.move.color);
+              shockwaves.push({ x: boss.x, y: boss.y, r: 15, maxR: 160, color: boss.move.color, alpha: 0.7 });
+            }
           }
         }
 
@@ -791,7 +1035,7 @@
         player.y = Math.max(12, Math.min(height - 12, player.y));
 
         // Player trail
-        if (state === GAME_STATE.PLAYING) {
+        if (state === GAME_STATE.PLAYING || state === GAME_STATE.TUTORIAL) {
           player.trail.push({ x: player.x, y: player.y, life: 0.2 });
           if (player.trail.length > 12) player.trail.shift();
         }
@@ -801,8 +1045,8 @@
         if (player.invulnTimer > 0) player.invulnTimer -= dt;
         if (boss.hitFlash > 0) boss.hitFlash -= dt * 6;
 
-        // Beat scheduler (only while playing)
-        if (state === GAME_STATE.PLAYING) {
+        // Beat scheduler (real fight + training intro)
+        if (state === GAME_STATE.PLAYING || state === GAME_STATE.TUTORIAL) {
           const eighthIndex = Math.floor(elapsedTime / EIGHTH_SEC);
           if (eighthIndex > lastEighthIndex) {
             lastEighthIndex = eighthIndex;
@@ -824,12 +1068,20 @@
           }
 
           // Survival score drip
-          score += dt * 15;
-          updateHUD();
+          if (state === GAME_STATE.PLAYING) {
+            score += dt * 15;
+            updateHUD();
+          }
         } else {
           // Idle dancing on start screen
           boss.x = boss.homeX + Math.sin(elapsedTime * 1.4) * 30;
           boss.y = boss.homeY + Math.sin(elapsedTime * 2.8) * 6;
+        }
+
+        // Advance the progressive introduction
+        if (state === GAME_STATE.TUTORIAL) {
+          tutorialTimer -= dt;
+          if (tutorialTimer <= 0) nextTutorialStep();
         }
 
         // Update player bullets
@@ -853,6 +1105,10 @@
               boss.hp = 0;
               endGame(true);
             }
+          } else if (Math.hypot(dx, dy) < 28 && state === GAME_STATE.TUTORIAL) {
+            // Practice shots spark off the boss but deal no damage
+            spawnParticles(pb.x, pb.y, '#a5f3fc', 2, 30, 90);
+            playerBullets.splice(i, 1);
           }
         }
 
@@ -868,7 +1124,9 @@
             continue;
           }
 
-          if (state !== GAME_STATE.PLAYING) continue;
+          // Graze counts during the training intro too (practice points);
+          // damage below is PLAYING-only, so lessons can never hurt you.
+          if (state !== GAME_STATE.PLAYING && state !== GAME_STATE.TUTORIAL) continue;
 
           for (let j = 0; j < ring.count; j++) {
             const a = ring.angle + (j / ring.count) * Math.PI * 2;
@@ -884,7 +1142,7 @@
               spawnParticles(player.x, player.y, '#fde047', 4, 50, 130);
             }
 
-            if (player.invulnTimer <= 0 && dist < player.hitboxRadius + ring.bulletRadius * 0.72) {
+            if (state === GAME_STATE.PLAYING && player.invulnTimer <= 0 && dist < player.hitboxRadius + ring.bulletRadius * 0.72) {
               player.lives--;
               player.invulnTimer = 1.65;
               screenShake = 14;
@@ -914,7 +1172,8 @@
             continue;
           }
 
-          if (state !== GAME_STATE.PLAYING) continue;
+          // Graze counts during the training intro too; damage is PLAYING-only
+          if (state !== GAME_STATE.PLAYING && state !== GAME_STATE.TUTORIAL) continue;
 
           const dist = Math.hypot(b.x - player.x, b.y - player.y);
 
@@ -927,8 +1186,8 @@
             spawnParticles(player.x, player.y, '#fde047', 4, 50, 130);
           }
 
-          // Hit check
-          if (player.invulnTimer <= 0 && dist < player.hitboxRadius + b.radius * 0.72) {
+          // Hit check (never during the training intro — practice is safe)
+          if (state === GAME_STATE.PLAYING && player.invulnTimer <= 0 && dist < player.hitboxRadius + b.radius * 0.72) {
             player.lives--;
             player.invulnTimer = 1.65;
             screenShake = 14;
@@ -1317,7 +1576,7 @@
           ctx.restore();
         });
 
-        if (state === GAME_STATE.PLAYING) {
+        if (state === GAME_STATE.PLAYING || state === GAME_STATE.TUTORIAL) {
           drawPlayer();
         }
 
@@ -1395,8 +1654,11 @@
         pointerDown = false;
       });
 
-      startBtn.addEventListener('click', startGame);
+      startBtn.addEventListener('click', startTutorial);
       restartBtn.addEventListener('click', startGame);
+
+      tutNextBtn.addEventListener('click', () => nextTutorialStep());
+      tutSkipBtn.addEventListener('click', () => endTutorial());
 
       muteBtn.addEventListener('click', () => {
         audio.init();
